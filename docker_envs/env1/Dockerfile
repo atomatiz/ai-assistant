@@ -1,17 +1,30 @@
 ARG AI_ASSISTANT_IMAGE
 
-FROM ${AI_ASSISTANT_IMAGE}
+FROM ${AI_ASSISTANT_IMAGE} as Buider
 
 WORKDIR /app
 
-ARG APP_ENV
-
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr libtesseract-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /app/
 
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
+
+
+FROM ${AI_ASSISTANT_IMAGE} as Runner
+
+WORKDIR /app
+
+COPY --from=Builder /usr/local /usr/local
+COPY --from=Builder /app /app
+
+ARG APP_ENV
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY requirements.txt /app/
 
 RUN --mount=type=secret,id=OPENAI_API_KEY \
     --mount=type=secret,id=GEMINI_API_KEY \
