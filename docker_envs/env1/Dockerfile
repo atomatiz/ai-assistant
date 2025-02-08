@@ -11,7 +11,8 @@ ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt /app/
 
-RUN apt-get update && upgrade -y
+RUN apt-get update -y
+RUN apt-get upgrade -y
 RUN apt-get install -y tesseract-ocr 
 RUN apt-get install -y libtesseract-dev
 
