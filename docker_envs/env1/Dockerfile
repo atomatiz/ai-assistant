@@ -11,11 +11,6 @@ ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt /app/
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    tesseract-ocr libtesseract-dev && \
-    rm -rf /var/lib/apt/lists/*
-
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
 RUN --mount=type=secret,id=OPENAI_API_KEY \
