@@ -40,10 +40,10 @@ RUN --mount=type=secret,id=OPENAI_API_KEY \
     ALLOWED_HOST_2=$(cat /run/secrets/ALLOWED_HOST_2)'\n'\
     ALLOWED_HOST_3=$(cat /run/secrets/ALLOWED_HOST_3)'\n'\
     ALLOWED_HOST_4=$(cat /run/secrets/ALLOWED_HOST_4)'\n'\
-    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_PRIVATE_KEY_FILE)'\n'\
-    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_CLIENT_EMAIL)'\n'\
-    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_SERVICE_ACCOUNT_CLIENT_ID)'\n'\
-    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_PROJECT_ID)'\n'\
+    GOOGLE_PRIVATE_KEY_FILE=$(cat /run/secrets/GOOGLE_PRIVATE_KEY_FILE)'\n'\
+    GOOGLE_CLIENT_EMAIL=$(cat /run/secrets/GOOGLE_CLIENT_EMAIL)'\n'\
+    GOOGLE_SERVICE_ACCOUNT_CLIENT_ID=$(cat /run/secrets/GOOGLE_SERVICE_ACCOUNT_CLIENT_ID)'\n'\
+    GOOGLE_PROJECT_ID=$(cat /run/secrets/GOOGLE_PROJECT_ID)'\n'\
     PORT=$(cat /run/secrets/PORT) >> .env.${APP_ENV}
 
 COPY . /app/
