@@ -11,10 +11,7 @@ ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt /app/
 
-RUN apt-get update && apt-get install -y \
-    tesseract-ocr \
-    libtesseract-dev \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y tesseract-ocr && apt-get install -y libtesseract-dev
 
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
