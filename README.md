@@ -6,7 +6,7 @@ This is AI Assistant repo which is created by FastAPI, Redis, Websocket, Cloudho
 
 Find required variables in config file.
 Create .env file and append variables with your value to .env.
-Can run the application in VSCode or a terminal and it will be available at `http://localhost:8000/api/ws`.
+Can run the application in VSCode or a terminal and it will be available at `ws://127.0.0.1:8000/api/ws/`.
 
 ```bash
 python3 -m pip install --upgrade pip

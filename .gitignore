@@ -7,6 +7,6 @@
 *.env
 .vscode/
 
-# misc
 .DS_Store
 *.pem
+yolov8n.pt

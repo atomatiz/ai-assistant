@@ -15,3 +15,4 @@ class REDIS_CONNECTION_PARAMETERS(str, Enum):
 class AI_REDIS_DATA_KEYS(str, Enum):
     MODEL = "model"
     PROMT = "prompt"
+    FILEIDS = "fileIds"

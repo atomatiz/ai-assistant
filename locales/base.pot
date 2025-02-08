@@ -27,3 +27,9 @@ msgstr "AI: Gemini 1.5 Pro has been activated 🚀"
 
 msgid "ai_greeting"
 msgstr "AI: Hello! How may I assist you today? 👋🏻"
+
+msgid "summary_heading"
+msgstr "Summarize this content (Language: English): "
+
+msgid "summarized_heading"
+msgstr "Summarized content of file"
