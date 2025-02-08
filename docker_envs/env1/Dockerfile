@@ -1,6 +1,6 @@
 ARG AI_ASSISTANT_IMAGE
 
-FROM ${AI_ASSISTANT_IMAGE} as Buider
+FROM ${AI_ASSISTANT_IMAGE} as buider
 
 WORKDIR /app
 
@@ -13,12 +13,12 @@ COPY requirements.txt /app/
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
 
-FROM ${AI_ASSISTANT_IMAGE} as Runner
+FROM ${AI_ASSISTANT_IMAGE} as runner
 
 WORKDIR /app
 
-COPY --from=Builder /usr/local /usr/local
-COPY --from=Builder /app /app
+COPY --from=builder /usr/local /usr/local
+COPY --from=builder /app /app
 
 ARG APP_ENV
 ENV PYTHONDONTWRITEBYTECODE=1
