@@ -10,6 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt /app/
+RUN apt install -y tesseract-ocr
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
 RUN --mount=type=secret,id=OPENAI_API_KEY \
@@ -22,6 +23,10 @@ RUN --mount=type=secret,id=OPENAI_API_KEY \
     --mount=type=secret,id=REDIS_PASS \
     --mount=type=secret,id=ALLOWED_HOST_1 \
     --mount=type=secret,id=ALLOWED_HOST_2 \
+    --mount=type=secret,id=GOOGLE_PRIVATE_KEY_FILE \
+    --mount=type=secret,id=GOOGLE_CLIENT_EMAIL \
+    --mount=type=secret,id=GOOGLE_SERVICE_ACCOUNT_CLIENT_ID \
+    --mount=type=secret,id=GOOGLE_PROJECT_ID \
     --mount=type=secret,id=PORT \
     echo OPENAI_API_KEY=$(cat /run/secrets/OPENAI_API_KEY)'\n'\
     GEMINI_API_KEY=$(cat /run/secrets/GEMINI_API_KEY)'\n'\
@@ -35,6 +40,10 @@ RUN --mount=type=secret,id=OPENAI_API_KEY \
     ALLOWED_HOST_2=$(cat /run/secrets/ALLOWED_HOST_2)'\n'\
     ALLOWED_HOST_3=$(cat /run/secrets/ALLOWED_HOST_3)'\n'\
     ALLOWED_HOST_4=$(cat /run/secrets/ALLOWED_HOST_4)'\n'\
+    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_PRIVATE_KEY_FILE)'\n'\
+    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_CLIENT_EMAIL)'\n'\
+    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_SERVICE_ACCOUNT_CLIENT_ID)'\n'\
+    ALLOWED_HOST_4=$(cat /run/secrets/GOOGLE_PROJECT_ID)'\n'\
     PORT=$(cat /run/secrets/PORT) >> .env.${APP_ENV}
 
 COPY . /app/

@@ -27,3 +27,9 @@ msgstr "AI: Gemini 1.5 Pro đã được kích hoạt 🚀"
 
 msgid "ai_greeting"
 msgstr "AI: Xin chào! Tôi có thể giúp gì cho bạn? 👋🏻"
+
+msgid "summary_heading"
+msgstr "Tóm tắt nội dung này (Ngôn ngữ: Tiếng Việt): "
+
+msgid "summarized_heading"
+msgstr "Nội dung đã tóm tắt của tệp"

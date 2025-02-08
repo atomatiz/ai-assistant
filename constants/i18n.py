@@ -10,3 +10,5 @@ class TRANSLATION_KEYS(str, Enum):
     AI_ACTIVATED_1 = "ai_activated_1"
     AI_ACTIVATED_2 = "ai_activated_2"
     AI_GREETING = "ai_greeting"
+    SUMMARY_HEADING = "summary_heading"
+    SUMMARIZED_HEADING = "summarized_heading"

@@ -14,6 +14,7 @@ from constants.base import (
     PREFIX,
 )
 from utils.logger import logger
+# from services import file
 
 
 @asynccontextmanager
@@ -36,6 +37,7 @@ app.add_middleware(
 )
 
 app.include_router(ai.router, prefix=PREFIX)
+# app.include_router(file.router, prefix=PREFIX)
 
 if __name__ == MODULE:
     uvicorn.run(app, host=HOST, port=PORT)

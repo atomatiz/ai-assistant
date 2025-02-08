@@ -21,12 +21,18 @@ from fastapi import Depends, WebSocket
 from redis import Redis
 from models.context import Context
 from models.message import Message
+from services.file import delete_file, get_file_name, process_file_data
 from utils.redis import redisManager
 import openai
 import google.generativeai as genai
 from utils.i18n import t
 
 rate_limit_data = defaultdict(list)
+
+# AI key configuration
+openai.api_key = AI_API_KEYS.OPENAI.value
+genai.configure(api_key=AI_API_KEYS.GEMINI.value)
+
 
 ai_mapper = {
     AI_MODELS.CHATGPT.value: AI_MODEL_NAMES.CHATGPT.value,
@@ -73,46 +79,80 @@ async def handle_rate_limit(
     rate_limit_data[device_id].append(current_time)
 
 
-async def query_openai(
+async def query_ai(
     prompt: str,
+    model: str,
     context_key: str,
     redis: Redis = Depends(redisManager.get_redis),
 ) -> str:
-    openai.api_key = AI_API_KEYS.OPENAI.value
-    context_messages = await generate_context_messages(
-        model=AI_MODELS.CHATGPT.value, context_key=context_key, redis=redis
-    )
-    response = openai.chat.completions.create(
-        model=AI_QUERY_MODELS.OPENAI.value,
-        messages=context_messages
-        + [
+    if model == AI_MODELS.CHATGPT.value:
+        context_messages = await generate_context_messages(
+            model=AI_MODELS.CHATGPT.value, context_key=context_key, redis=redis
+        )
+        response = openai.chat.completions.create(
+            model=AI_QUERY_MODELS.OPENAI.value,
+            messages=context_messages
+            + [
+                {
+                    f"{GPT_CONTEXT_MESSAGE_KEYS.ROLE.value}": GPT_ROLES.USER.value,
+                    f"{GPT_CONTEXT_MESSAGE_KEYS.CONTENT.value}": prompt,
+                },
+            ],
+        )
+        return response.choices[0].message.content
+    elif model == AI_MODELS.GEMINI.value:
+        model = genai.GenerativeModel(model_name=AI_QUERY_MODELS.GEMINI.value)
+        context_messages = await generate_context_messages(
+            model=AI_MODELS.GEMINI.value, context_key=context_key, redis=redis
+        )
+        context_messages.append(
             {
-                f"{GPT_CONTEXT_MESSAGE_KEYS.ROLE.value}": GPT_ROLES.USER.value,
-                f"{GPT_CONTEXT_MESSAGE_KEYS.CONTENT.value}": prompt,
-            },
-        ],
-    )
-    return response.choices[0].message.content
+                f"{GEMINI_CONTEXT_MESSAGE_KEYS.ROLE.value}": GEMINI_ROLES.USER.value,
+                f"{GEMINI_CONTEXT_MESSAGE_KEYS.PARTS.value}": [prompt],
+            }
+        )
+        response = model.generate_content(context_messages)
+        return response.text
+    else:
+        return None
 
 
-async def query_gemini(
-    prompt: str,
-    context_key: str,
-    redis: Redis = Depends(redisManager.get_redis),
-) -> str:
-    genai.configure(api_key=AI_API_KEYS.GEMINI.value)
-    model = genai.GenerativeModel(model_name=AI_QUERY_MODELS.GEMINI.value)
-    context_messages = await generate_context_messages(
-        model=AI_MODELS.GEMINI.value, context_key=context_key, redis=redis
+def summarize_file_data(model: str, prompt: str):
+    context_messages = (
+        [
+            {
+                f"{GPT_CONTEXT_MESSAGE_KEYS.ROLE.value}": GPT_ROLES.SYSTEM.value,
+                f"{GPT_CONTEXT_MESSAGE_KEYS.CONTENT.value}": GPT_DEFAULT_CONTENT,
+            }
+        ]
+        if model == AI_MODELS.CHATGPT.value
+        else []
     )
-    context_messages.append(
-        {
-            f"{GEMINI_CONTEXT_MESSAGE_KEYS.ROLE.value}": GEMINI_ROLES.USER.value,
-            f"{GEMINI_CONTEXT_MESSAGE_KEYS.PARTS.value}": [prompt],
-        }
-    )
-    response = model.generate_content(context_messages)
-    return response.text
+
+    if model == AI_MODELS.CHATGPT.value:
+        response = openai.chat.completions.create(
+            model=AI_QUERY_MODELS.OPENAI.value,
+            messages=context_messages
+            + [
+                {
+                    f"{GPT_CONTEXT_MESSAGE_KEYS.ROLE.value}": GPT_ROLES.USER.value,
+                    f"{GPT_CONTEXT_MESSAGE_KEYS.CONTENT.value}": prompt,
+                },
+            ],
+        )
+        return response.choices[0].message.content
+    elif model == AI_MODELS.GEMINI.value:
+        model = genai.GenerativeModel(model_name=AI_QUERY_MODELS.GEMINI.value)
+        context_messages.append(
+            {
+                f"{GEMINI_CONTEXT_MESSAGE_KEYS.ROLE.value}": GEMINI_ROLES.USER.value,
+                f"{GEMINI_CONTEXT_MESSAGE_KEYS.PARTS.value}": [prompt],
+            }
+        )
+        response = model.generate_content(context_messages)
+        return response.text
+    else:
+        return None
 
 
 async def generate_context_messages(
@@ -210,6 +250,24 @@ async def handle_send_message(
     context = Context.parse_raw(context_data)
     model = data.get(f"{AI_REDIS_DATA_KEYS.MODEL.value}", AI_MODELS.CHATGPT.value)
     prompt = data.get(f"{AI_REDIS_DATA_KEYS.PROMT.value}", "").strip()
+    file_ids = data.get(f"{AI_REDIS_DATA_KEYS.FILEIDS.value}", "")
+
+    summarized_data = []
+
+    if len(file_ids) > 0:
+        i = 0
+        for file_id in file_ids:
+            i += 1
+            summary_prompt = ""
+            file_data = process_file_data(file_id)
+            summary_prompt += f"{i}. {t(locale, TRANSLATION_KEYS.SUMMARY_HEADING.value)}:\n{file_data}\n"
+            file_name = get_file_name(file_id)
+            summarized_file = summarize_file_data(model, summary_prompt)
+            summarized_data.append(
+                f"{i}. {t(locale, TRANSLATION_KEYS.SUMMARIZED_HEADING)} {file_name}:\n{summarized_file}\n\n"
+            )
+            delete_file(file_id)
+        prompt += ": -/" + "-/".join(str(data) for data in summarized_data)
 
     message = Message(
         id=str(uuid.uuid4()), prompt=f"{SYSTEM_ROLES.USER.value}: {prompt}"
@@ -224,14 +282,9 @@ async def handle_send_message(
     await redis.set(context_key, context.json(), ex=CONTEXT_EXPIRE_TIME)
 
     try:
-        if model == AI_MODELS.CHATGPT.value:
-            response = await query_openai(
-                prompt=prompt, context_key=context_key, redis=redis
-            )
-        elif model == AI_MODELS.GEMINI.value:
-            response = await query_gemini(
-                prompt=prompt, context_key=context_key, redis=redis
-            )
+        response = await query_ai(
+            prompt=prompt, model=model, context_key=context_key, redis=redis
+        )
     except Exception:
         response = t(locale, TRANSLATION_KEYS.UNAVAILABLE_MODEL.value)
 
