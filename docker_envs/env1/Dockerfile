@@ -6,9 +6,6 @@ FROM ${AI_ASSISTANT_IMAGE} AS Dependencies
 WORKDIR /app
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    tesseract-ocr libtesseract-dev && \
-    rm -rf /var/lib/apt/lists/* && \
     pip install --upgrade pip setuptools wheel
 
 COPY requirements.txt /app/
