@@ -5,7 +5,7 @@ FROM ${AI_ASSISTANT_IMAGE} AS Dependencies
 
 WORKDIR /app
 
-RUN apk update && apk add --no-cache tesseract-ocr
+RUN apk update && apk add --no-cache tesseract-ocr=3.04.01-r1 --repository=http://dl-cdn.alpinelinux.org/alpine/v3.6/community
 
 COPY requirements.txt /app/
 
