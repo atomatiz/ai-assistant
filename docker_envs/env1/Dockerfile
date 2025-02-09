@@ -5,7 +5,7 @@ FROM ${AI_ASSISTANT_IMAGE} AS Dependencies
 
 WORKDIR /app
 
-RUN apk update && apk add --no-cache tesseract-ocr=3.04.01-r1 --repository=http://dl-cdn.alpinelinux.org/alpine/v3.6/community
+RUN apk update && apk add --no-cache tesseract-ocr
 
 COPY requirements.txt /app/
 
@@ -60,5 +60,7 @@ RUN --mount=type=secret,id=OPENAI_API_KEY \
     PORT=$(cat /run/secrets/PORT) >> .env.${APP_ENV}
 
 COPY . /app/
+
+RUN pip cache clean && rm -rf /root/.cache
 
 CMD python main.py
