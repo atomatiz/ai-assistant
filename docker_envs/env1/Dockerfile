@@ -5,9 +5,7 @@ FROM ${AI_ASSISTANT_IMAGE} AS Dependencies
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    tesseract-ocr libtesseract-dev \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk update && apk add --no-cache tesseract-ocr
 
 COPY requirements.txt /app/
 
