@@ -9,7 +9,7 @@ pydantic-settings
 python-dotenv
 google
 google-api-python-client
-torch==2.6.0
+torch
 pytesseract 
 pypdf
 pymupdf 
