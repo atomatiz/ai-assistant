@@ -65,7 +65,6 @@ RUN --mount=type=secret,id=OPENAI_API_KEY \
 
 COPY . /app/
 
-RUN pip cache clean && \ 
-    rm -rf /root/.cache
+RUN rm -rf /root/.cache
 
 CMD python main.py
