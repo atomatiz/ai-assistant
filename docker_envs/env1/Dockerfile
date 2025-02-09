@@ -9,7 +9,8 @@ RUN apk update && apk add --no-cache tesseract-ocr
 
 COPY requirements.txt /app/
 
-RUN pip install --no-cache-dir --upgrade -r requirements.txt
+RUN pip install --upgrade pip setuptools wheel && \ 
+    pip install --no-cache-dir --upgrade -r requirements.txt
 
 
 # Stage 2
