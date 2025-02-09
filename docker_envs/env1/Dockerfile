@@ -5,12 +5,15 @@ FROM ${AI_ASSISTANT_IMAGE} AS Dependencies
 
 WORKDIR /app
 
-RUN apk update && apk add --no-cache tesseract-ocr
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    tesseract-ocr libtesseract-dev && \
+    rm -rf /var/lib/apt/lists/* && \
+    pip install --upgrade pip setuptools wheel
 
 COPY requirements.txt /app/
 
-RUN pip install --upgrade pip setuptools wheel && \ 
-    pip install --no-cache-dir --upgrade -r requirements.txt
+RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
 
 # Stage 2
@@ -62,6 +65,7 @@ RUN --mount=type=secret,id=OPENAI_API_KEY \
 
 COPY . /app/
 
-RUN pip cache clean && rm -rf /root/.cache
+RUN pip cache clean && \ 
+    rm -rf /root/.cache
 
 CMD python main.py
