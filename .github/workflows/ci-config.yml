@@ -1,0 +1,77 @@
+name: CI Configuration
+
+on:
+  workflow_call:
+    secrets:
+      OPENAI_API_KEY:
+        required: true
+      GEMINI_API_KEY:
+        required: true
+      OPENAI_MODEL:
+        required: true
+      GEMINI_MODEL:
+        required: true
+      REDIS_HOST:
+        required: true
+      REDIS_PORT:
+        required: true
+      REDIS_USER:
+        required: true
+      REDIS_PASS:
+        required: true
+      ALLOWED_HOST_1:
+        required: true
+      ALLOWED_HOST_2:
+        required: true
+      ALLOWED_HOST_3:
+        required: true
+      ALLOWED_HOST_4:
+        required: true
+      GOOGLE_CLIENT_EMAIL:
+        required: true
+      GOOGLE_SERVICE_ACCOUNT_CLIENT_ID:
+        required: true
+      GOOGLE_PROJECT_ID:
+        required: true
+      GOOGLE_PRIVATE_KEY_FILE:
+        required: true
+      PORT:
+        required: true
+    outputs:
+      env_file:
+        description: "Path to the environment file"
+        value: ${{ jobs.setup-env.outputs.env_file }}
+
+jobs:
+  setup-env:
+    runs-on: ${{ vars.HOST_IMAGE }}
+    outputs:
+      env_file: ${{ steps.create-env-file.outputs.env_file_path }}
+    steps:
+      - name: Create environment file
+        id: create-env-file
+        run: |
+          echo "Creating environment file for tests"
+          mkdir -p ${{ github.workspace }}/env
+          ENV_FILE="${{ github.workspace }}/env/.env.test"
+          cat > $ENV_FILE << EOL
+          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          OPENAI_MODEL=${{ secrets.OPENAI_MODEL }}
+          GEMINI_MODEL=${{ secrets.GEMINI_MODEL }}
+          REDIS_HOST=${{ secrets.REDIS_HOST }}
+          REDIS_PORT=${{ secrets.REDIS_PORT }}
+          REDIS_USER=${{ secrets.REDIS_USER }}
+          REDIS_PASS=${{ secrets.REDIS_PASS }}
+          ALLOWED_HOST_1=${{ secrets.ALLOWED_HOST_1 }}
+          ALLOWED_HOST_2=${{ secrets.ALLOWED_HOST_2 }}
+          ALLOWED_HOST_3=${{ secrets.ALLOWED_HOST_3 }}
+          ALLOWED_HOST_4=${{ secrets.ALLOWED_HOST_4 }}
+          PORT=${{ secrets.PORT }}
+          GOOGLE_CLIENT_EMAIL=${{ secrets.GOOGLE_CLIENT_EMAIL }}
+          GOOGLE_SERVICE_ACCOUNT_CLIENT_ID=${{ secrets.GOOGLE_SERVICE_ACCOUNT_CLIENT_ID }}
+          GOOGLE_PROJECT_ID=${{ secrets.GOOGLE_PROJECT_ID }}
+          GOOGLE_PRIVATE_KEY_FILE=${{ secrets.GOOGLE_PRIVATE_KEY_FILE }}
+          EOL
+          chmod 600 $ENV_FILE
+          echo "env_file_path=$ENV_FILE" >> $GITHUB_OUTPUT

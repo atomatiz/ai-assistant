@@ -5,7 +5,13 @@ on:
     branches: ["dev"]
 
 jobs:
+  setup-environment:
+    uses: ./.github/workflows/ci-config.yml
+    secrets: inherit
+
   unit-test:
+    name: Unit Tests
+    needs: setup-environment
     runs-on: ${{ vars.HOST_IMAGE }}
     permissions:
       contents: read
@@ -25,6 +31,8 @@ jobs:
           pip install --no-cache-dir --upgrade -r requirements.txt
       - name: Run unit tests
         run: |
+          mkdir -p ${{ github.workspace }}/env
+          cp ${{ needs.setup-environment.outputs.env_file }} ${{ github.workspace }}/.env
           python tests/run_tests.py
       - name: Upload unit test results
         if: always()
