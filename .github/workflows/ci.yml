@@ -5,13 +5,9 @@ on:
     branches: ["dev"]
 
 jobs:
-  setup-environment:
-    uses: ./.github/workflows/ci-config.yml
-    secrets: inherit
 
   unit-test:
     name: Unit Tests
-    needs: setup-environment
     runs-on: ${{ vars.HOST_IMAGE }}
     permissions:
       contents: read
