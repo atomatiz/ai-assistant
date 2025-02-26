@@ -5,8 +5,10 @@ on:
     branches: ["dev"]
 
 jobs:
-  test:
-    runs-on: ${{vars.HOST_IMAGE}}
+
+  unit-test:
+    name: Unit Tests
+    runs-on: ${{ vars.HOST_IMAGE }}
     permissions:
       contents: read
       pull-requests: write
@@ -18,8 +20,38 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{vars.PYTHON_VERSION}}
+          python-version: ${{ vars.PYTHON_VERSION }}
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install --no-cache-dir --upgrade -r requirements.txt
+      - name: Run unit tests
+        run: |
+          python tests/run_tests.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          REDIS_HOST: ${{ secrets.REDIS_HOST }}
+          REDIS_PORT: ${{ secrets.REDIS_PORT }}
+          REDIS_USER: ${{ secrets.REDIS_USER }}
+          REDIS_PASS: ${{ secrets.REDIS_PASS }}
+          ALLOWED_HOST_1: ${{ secrets.ALLOWED_HOST_1 }}
+          ALLOWED_HOST_2: ${{ secrets.ALLOWED_HOST_2 }}
+          ALLOWED_HOST_3: ${{ secrets.ALLOWED_HOST_3 }}
+          ALLOWED_HOST_4: ${{ secrets.ALLOWED_HOST_4 }}
+          GOOGLE_PRIVATE_KEY_FILE: ${{ secrets.GOOGLE_PRIVATE_KEY_FILE }}
+          GOOGLE_CLIENT_EMAIL: ${{ secrets.GOOGLE_CLIENT_EMAIL }}
+          GOOGLE_SERVICE_ACCOUNT_CLIENT_ID: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_CLIENT_ID }}
+          GOOGLE_PROJECT_ID: ${{ secrets.GOOGLE_PROJECT_ID }}
+          PORT: ${{ secrets.PORT }}
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: |
+            ./**/*.xml
+            ./**/*.log
+          if-no-files-found: ignore
