@@ -62,6 +62,9 @@ jobs:
   deploy:
     runs-on: ${{vars.HOST_IMAGE}}
     needs: [build]
+    environment: 
+     name: production
+     url: ${{ vars.PRODUCTION_URL }}
     permissions:
       contents: read
       pull-requests: write
