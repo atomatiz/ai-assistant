@@ -7,6 +7,9 @@ on:
 jobs:
   build:
     runs-on: ${{vars.HOST_IMAGE}}
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -59,6 +62,9 @@ jobs:
   deploy:
     runs-on: ${{vars.HOST_IMAGE}}
     needs: [build]
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Access host and deploy app
         uses: appleboy/ssh-action@v1.0.3

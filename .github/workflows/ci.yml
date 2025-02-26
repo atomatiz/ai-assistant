@@ -7,7 +7,9 @@ on:
 jobs:
   test:
     runs-on: ${{vars.HOST_IMAGE}}
-
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
