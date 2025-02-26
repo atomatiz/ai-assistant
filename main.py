@@ -35,6 +35,10 @@ app.add_middleware(
     allow_headers=ALLOWED_HEADERS,
 )
 
+@app.get("/health")
+async def health_check():
+    return {"status": "uptime", "message": "ok"}
+
 app.include_router(ai.router, prefix=PREFIX)
 
 if __name__ == MODULE:
