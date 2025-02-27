@@ -1,13 +1,7 @@
 # import asyncio
+from collections import defaultdict
 import time
 import uuid
-from collections import defaultdict
-
-import google.generativeai as genai
-import openai
-from fastapi import Depends, WebSocket
-from redis import Redis
-
 from constants.ai import (
     AI_API_KEYS,
     AI_MODEL_NAMES,
