@@ -11,9 +11,9 @@ Can run the application in VSCode or a terminal and it will be available at `htt
 ```bash
 python3 -m pip install --upgrade pip
 pip3 install virtualenv
-python3 -m virtualenv venv
+python3 -m venv venv
 source venv/bin/activate
-pip3 install --no-cache-dir --upgrade -r requirements.txt
+pip install --no-cache-dir --upgrade -r requirements.txt
 uvicorn main:app --reload
 ```
 

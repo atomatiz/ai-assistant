@@ -1,7 +1,13 @@
 # import asyncio
-from collections import defaultdict
 import time
 import uuid
+from collections import defaultdict
+
+import google.generativeai as genai
+import openai
+from fastapi import Depends, WebSocket
+from redis import Redis
+
 from constants.ai import (
     AI_API_KEYS,
     AI_MODEL_NAMES,
@@ -219,13 +225,9 @@ async def handle_send_message(
 
     try:
         if model == AI_MODELS.CHATGPT.value:
-            response = await query_openai(
-                prompt=prompt, context_key=context_key, redis=redis
-            )
+            response = await query_openai(prompt=prompt, context_key=context_key, redis=redis)
         elif model == AI_MODELS.GEMINI.value:
-            response = await query_gemini(
-                prompt=prompt, context_key=context_key, redis=redis
-            )
+            response = await query_gemini(prompt=prompt, context_key=context_key, redis=redis)
     except Exception:
         response = t(locale, TRANSLATION_KEYS.UNAVAILABLE_MODEL.value)
 
