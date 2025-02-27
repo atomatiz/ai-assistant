@@ -6,8 +6,16 @@ on:
       [
         "dev",
         "main",
-        "release/v[0-9]+.[0-9]+.[0-9]+-[alpha|beta|rc|patch]",
-        "hotfix/v[0-9]+.[0-9]+.[0-9]+-[alpha|beta|rc|patch]",
+        "release/v[0-9]+.[0-9]+.[0-9]+-[alpha|beta|rc|patch]+",
+        "hotfix/v[0-9]+.[0-9]+.[0-9]+-[alpha|beta|rc|patch]+",
+      ]
+  pull_request:
+    branches:
+      [
+        "dev",
+        "main",
+        "release/v[0-9]+.[0-9]+.[0-9]+-[alpha|beta|rc|patch]+",
+        "hotfix/v[0-9]+.[0-9]+.[0-9]+-[alpha|beta|rc|patch]+",
       ]
 
 jobs:
