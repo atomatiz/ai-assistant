@@ -3,16 +3,32 @@ name: CI
 on:
   push:
     branches:
-      - dev
-      - main
-      - 'release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
-      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+[0-9]'
+      [
+        "dev",
+        "main",
+        "release/v*.*.*-alpha",
+        "release/v*.*.*-beta",
+        "release/v*.*.*-rc",
+        "release/v*.*.*-patch",
+        "hotfix/v*.*.*-alpha+*.*",
+        "hotfix/v*.*.*-beta+*.*",
+        "hotfix/v*.*.*-rc+*.*",
+        "hotfix/v*.*.*-patch+*-*",
+      ]
   pull_request:
     branches:
-      - dev
-      - main
-      - 'release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
-      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+[0-9]'
+      [
+        "dev",
+        "main",
+        "release/v*.*.*-alpha",
+        "release/v*.*.*-beta",
+        "release/v*.*.*-rc",
+        "release/v*.*.*-patch",
+        "hotfix/v*.*.*-alpha+*.*",
+        "hotfix/v*.*.*-beta+*.*",
+        "hotfix/v*.*.*-rc+*.*",
+        "hotfix/v*.*.*-patch+*-*",
+      ]
 
 jobs:
   unit-test:
