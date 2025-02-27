@@ -6,13 +6,13 @@ on:
       - dev
       - main
       - 'release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
-      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+.[0-9]'
+      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+[0-9]'
   pull_request:
     branches:
       - dev
       - main
       - 'release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
-      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+.[0-9]'
+      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+[0-9]'
 
 jobs:
   unit-test:
