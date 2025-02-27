@@ -1,34 +1,37 @@
 import unittest
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import AsyncMock, MagicMock, patch
+
 from fastapi import WebSocket
 from redis import Redis
-from services.ai import (
-    rate_limit_data,
-    handle_rate_limit,
-    query_ai,
-    summarize_file_data,
-    generate_context_messages,
-    handle_beginning_conversation,
-    handle_send_message,
-    handle_switch_model,
-    generate_initial_conversation,
-    handle_set_current_model,
-    handle_current_model,
-)
-from models.context import Context
-from models.message import Message
+
 from constants.ai import (
     AI_MODELS,
     AI_QUERY_MODELS,
     GEMINI_CONTEXT_MESSAGE_KEYS,
     GEMINI_ROLES,
     GPT_CONTEXT_MESSAGE_KEYS,
+    GPT_DEFAULT_CONTENT,
     GPT_ROLES,
 )
 from constants.base import RATE_LIMIT_COUNT, SYSTEM_ROLES
 from constants.i18n import TRANSLATION_KEYS
 from constants.redis import AI_REDIS_DATA_KEYS, CONTEXT_EXPIRE_TIME
 from constants.websocket import AI_WS_MESSAGE_TYPE, AI_WS_SEND_KEYS
+from models.context import Context
+from models.message import Message
+from services.ai import (
+    generate_context_messages,
+    generate_initial_conversation,
+    handle_beginning_conversation,
+    handle_current_model,
+    handle_rate_limit,
+    handle_send_message,
+    handle_set_current_model,
+    handle_switch_model,
+    query_ai,
+    rate_limit_data,
+    summarize_file_data,
+)
 
 
 class TestAIService(unittest.TestCase):
@@ -96,9 +99,7 @@ class TestAIService(unittest.TestCase):
         with patch(
             "services.ai.generate_context_messages", new_callable=AsyncMock
         ) as mock_generate_context:
-            mock_generate_context.return_value = [
-                {"role": "system", "content": "System prompt"}
-            ]
+            mock_generate_context.return_value = [{"role": "system", "content": "System prompt"}]
             result = await query_ai(
                 prompt="Test prompt",
                 model=AI_MODELS.CHATGPT.value,
@@ -152,9 +153,7 @@ class TestAIService(unittest.TestCase):
         mock_response = MagicMock()
         mock_response.choices[0].message.content = "ChatGPT summary"
         mock_openai_create.return_value = mock_response
-        result = summarize_file_data(
-            model=AI_MODELS.CHATGPT.value, prompt="Summarize this file"
-        )
+        result = summarize_file_data(model=AI_MODELS.CHATGPT.value, prompt="Summarize this file")
         self.assertEqual(result, "ChatGPT summary")
         mock_openai_create.assert_called_once()
 
@@ -165,19 +164,13 @@ class TestAIService(unittest.TestCase):
         mock_response.text = "Gemini summary"
         mock_model.generate_content.return_value = mock_response
         mock_generative_model_class.return_value = mock_model
-        result = summarize_file_data(
-            model=AI_MODELS.GEMINI.value, prompt="Summarize this file"
-        )
+        result = summarize_file_data(model=AI_MODELS.GEMINI.value, prompt="Summarize this file")
         self.assertEqual(result, "Gemini summary")
-        mock_generative_model_class.assert_called_once_with(
-            model_name=AI_QUERY_MODELS.GEMINI.value
-        )
+        mock_generative_model_class.assert_called_once_with(model_name=AI_QUERY_MODELS.GEMINI.value)
         mock_model.generate_content.assert_called_once()
 
     def test_summarize_file_data_unsupported_model(self):
-        result = summarize_file_data(
-            model="unsupported_model", prompt="Summarize this file"
-        )
+        result = summarize_file_data(model="unsupported_model", prompt="Summarize this file")
         self.assertIsNone(result)
 
     async def test_generate_context_messages_chatgpt(self):
@@ -245,9 +238,7 @@ class TestAIService(unittest.TestCase):
         mock_t.return_value = "Welcome message"
         mock_websocket = AsyncMock(spec=WebSocket)
         mock_redis = AsyncMock(spec=Redis)
-        context = Context(
-            id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value
-        )
+        context = Context(id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value)
         await handle_beginning_conversation(
             websocket=mock_websocket,
             locale="en",
@@ -256,9 +247,7 @@ class TestAIService(unittest.TestCase):
             redis=mock_redis,
         )
         mock_websocket.send_json.assert_called_once()
-        mock_redis.set.assert_called_once_with(
-            "test-key", context.json(), ex=CONTEXT_EXPIRE_TIME
-        )
+        mock_redis.set.assert_called_once_with("test-key", context.json(), ex=CONTEXT_EXPIRE_TIME)
         mock_t.assert_called_once()
 
     @patch("services.ai.query_ai")
@@ -292,9 +281,7 @@ class TestAIService(unittest.TestCase):
         mock_t.return_value = "Model switched message"
         mock_websocket = AsyncMock(spec=WebSocket)
         mock_redis = AsyncMock(spec=Redis)
-        context = Context(
-            id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value
-        )
+        context = Context(id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value)
         mock_redis.get.return_value = context.json()
         data = {"model": AI_MODELS.GEMINI.value}
         await handle_switch_model(
@@ -330,9 +317,7 @@ class TestAIService(unittest.TestCase):
 
     async def test_handle_set_current_model(self):
         mock_redis = AsyncMock(spec=Redis)
-        context = Context(
-            id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value
-        )
+        context = Context(id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value)
         mock_redis.get.return_value = context.json()
         await handle_set_current_model(
             context_key="test-key", data=AI_MODELS.GEMINI.value, redis=mock_redis
@@ -346,9 +331,7 @@ class TestAIService(unittest.TestCase):
     async def test_handle_current_model(self):
         mock_websocket = AsyncMock(spec=WebSocket)
         mock_redis = AsyncMock(spec=Redis)
-        context = Context(
-            id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value
-        )
+        context = Context(id="test-context", messages=[], current_model=AI_MODELS.CHATGPT.value)
         mock_redis.get.return_value = context.json()
         await handle_current_model(
             websocket=mock_websocket, context_key="test-key", redis=mock_redis

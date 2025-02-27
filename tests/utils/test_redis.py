@@ -1,7 +1,8 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from utils.redis import RedisManager, redisManager
+from unittest.mock import MagicMock, patch
+
 from constants.redis import REDIS_CONNECTION_PARAMETERS
+from utils.redis import RedisManager, redisManager
 
 
 class TestRedisManager(unittest.TestCase):

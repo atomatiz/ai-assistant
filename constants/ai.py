@@ -1,4 +1,5 @@
 from enum import Enum
+
 from core.setting import settings
 
 GPT_DEFAULT_CONTENT = "You are a helpful assistant."
