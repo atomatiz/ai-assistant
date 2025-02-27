@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
-from constants.websocket import AI_WS_ACTION_TYPE, WS_KEYS
-from utils.websocket import webSocketManager
-from utils.redis import redisManager
 from redis.asyncio import Redis
+
+from constants.websocket import AI_WS_ACTION_TYPE, WS_KEYS
 from services.ai import (
     generate_initial_conversation,
     handle_beginning_conversation,
@@ -13,6 +12,8 @@ from services.ai import (
     handle_switch_model,
 )
 from utils.logger import logger
+from utils.redis import redisManager
+from utils.websocket import webSocketManager
 
 router = APIRouter()
 
@@ -54,9 +55,7 @@ async def websocket_endpoint(
             )
 
             data = await websocket.receive_json()
-            action = data.get(
-                f"{WS_KEYS.ACTION.value}", AI_WS_ACTION_TYPE.SEND_MESSAGE.value
-            )
+            action = data.get(f"{WS_KEYS.ACTION.value}", AI_WS_ACTION_TYPE.SEND_MESSAGE.value)
 
             match action:
                 case AI_WS_ACTION_TYPE.SEND_MESSAGE.value:

@@ -1,20 +1,22 @@
-import unittest
-from unittest.mock import patch, MagicMock
 import io
 import json
+import unittest
+from unittest.mock import MagicMock, patch
+
 from fastapi import HTTPException
+
 from services.file import (
-    process_file_data,
-    get_file_name,
     delete_file,
-    process_file,
+    get_file_name,
     process_docx,
-    process_pptx,
+    process_file,
+    process_file_data,
+    process_image,
+    process_json,
     process_pdf,
+    process_pptx,
     process_spreadsheet,
     process_text_file,
-    process_json,
-    process_image,
 )
 
 
@@ -43,9 +45,7 @@ class TestFileService(unittest.TestCase):
 
     @patch("services.file.google_service")
     def test_process_file_data_exception(self, mock_google_service):
-        mock_google_service.files.return_value.get_media.side_effect = Exception(
-            "Test error"
-        )
+        mock_google_service.files.return_value.get_media.side_effect = Exception("Test error")
         with self.assertRaises(HTTPException) as context:
             process_file_data("test_file_id")
         self.assertEqual(context.exception.status_code, 400)
@@ -73,9 +73,7 @@ class TestFileService(unittest.TestCase):
     @patch("services.file.google_service")
     def test_delete_file_success(self, mock_google_service):
         delete_file("test_file_id")
-        mock_google_service.files.return_value.delete.assert_called_once_with(
-            fileId="test_file_id"
-        )
+        mock_google_service.files.return_value.delete.assert_called_once_with(fileId="test_file_id")
 
     @patch("services.file.google_service")
     def test_delete_file_exception(self, mock_google_service):
@@ -157,9 +155,7 @@ class TestFileService(unittest.TestCase):
         mock_document_class.return_value = mock_document
         mock_document.part.rels = {}
         result = process_docx(io.BytesIO(b"test data"))
-        self.assertEqual(
-            result, {"docx_data": {"text": "Paragraph 1\nParagraph 2", "images": []}}
-        )
+        self.assertEqual(result, {"docx_data": {"text": "Paragraph 1\nParagraph 2", "images": []}})
         mock_document_class.assert_called_once()
 
     @patch("services.file.Presentation")
@@ -191,9 +187,7 @@ class TestFileService(unittest.TestCase):
         mock_fitz_doc.__iter__.return_value = [mock_fitz_page]
         mock_fitz_open.return_value = mock_fitz_doc
         result = process_pdf(b"test data")
-        expected = {
-            "pdf_data": {"page_number: 1": {"text": "Page content", "images": []}}
-        }
+        expected = {"pdf_data": {"page_number: 1": {"text": "Page content", "images": []}}}
         self.assertEqual(result, expected)
         mock_pdf_reader_class.assert_called_once()
         mock_fitz_open.assert_called_once()
@@ -201,9 +195,7 @@ class TestFileService(unittest.TestCase):
     @patch("services.file.pd.ExcelFile")
     @patch("services.file.load_workbook")
     @patch("services.file.pd.read_excel")
-    def test_process_spreadsheet(
-        self, mock_read_excel, mock_load_workbook, mock_excel_file_class
-    ):
+    def test_process_spreadsheet(self, mock_read_excel, mock_load_workbook, mock_excel_file_class):
         mock_excel_file = MagicMock()
         mock_excel_file.sheet_names = ["Sheet1"]
         mock_excel_file_class.return_value = mock_excel_file
@@ -239,9 +231,7 @@ class TestFileService(unittest.TestCase):
 
     def test_process_json_invalid(self):
         mock_file = MagicMock()
-        with patch(
-            "json.load", side_effect=json.JSONDecodeError("Invalid JSON", "", 0)
-        ):
+        with patch("json.load", side_effect=json.JSONDecodeError("Invalid JSON", "", 0)):
             result = process_json(mock_file)
         self.assertEqual(result, {"error": "Invalid JSON format"})
 
@@ -278,9 +268,7 @@ class TestFileService(unittest.TestCase):
         expected = {
             "image_text": "Extracted text",
             "image_caption": "Image caption",
-            "image_objects": [
-                {"image_object_label": "person", "image_object_confidence": 0.95}
-            ],
+            "image_objects": [{"image_object_label": "person", "image_object_confidence": 0.95}],
         }
         self.assertEqual(result, expected)
         mock_image_open.assert_called_once()
@@ -300,9 +288,7 @@ class TestFileService(unittest.TestCase):
         with self.assertRaises(HTTPException) as context:
             process_image(b"invalid image data")
         self.assertEqual(context.exception.status_code, 400)
-        self.assertEqual(
-            context.exception.detail, "Invalid image format: Invalid format"
-        )
+        self.assertEqual(context.exception.detail, "Invalid image format: Invalid format")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,10 @@
 import os
+
 from dotenv import find_dotenv, load_dotenv
 from pydantic_settings import BaseSettings
 
 ENV = os.getenv("ENV", "")
+
 
 def load_dotenv_fallback(env_files):
     for env_file in env_files:

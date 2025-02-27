@@ -6,6 +6,7 @@
 *.log
 *.env
 .vscode/
+.pytest_cache/
 
 .DS_Store
 *.pem

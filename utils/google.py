@@ -1,16 +1,17 @@
+import os
+
+from google.auth.transport.requests import Request
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from google.auth.transport.requests import Request
+
 from constants.googledrive import GOOGLE_PARAMETERS
-import os
+
 
 class GoogleServices:
     def __init__(self):
         self.client_email = GOOGLE_PARAMETERS.GOOGLE_CLIENT_EMAIL
         self.project_id = GOOGLE_PARAMETERS.GOOGLE_PROJECT_ID
-        self.service_account_client_id = (
-            GOOGLE_PARAMETERS.GOOGLE_SERVICE_ACCOUNT_CLIENT_ID
-        )
+        self.service_account_client_id = GOOGLE_PARAMETERS.GOOGLE_SERVICE_ACCOUNT_CLIENT_ID
         self.scopes = ["https://www.googleapis.com/auth/drive"]
         self.credentials = None
         self.drive_service = None
@@ -27,10 +28,7 @@ class GoogleServices:
                 },
                 scopes=self.scopes,
             )
-            if (
-                self.credentials
-                and self.credentials.expired
-            ):
+            if self.credentials and self.credentials.expired:
                 self.credentials.refresh(Request())
         return self.credentials
 

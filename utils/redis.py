@@ -1,4 +1,5 @@
 from redis.asyncio import Redis
+
 from constants.redis import REDIS_CONNECTION_PARAMETERS
 from utils.logger import logger
 

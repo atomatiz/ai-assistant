@@ -1,4 +1,5 @@
 from enum import Enum
+
 from core.setting import settings
 
 HOST = "0.0.0.0"

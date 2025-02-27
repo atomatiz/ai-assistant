@@ -1,5 +1,7 @@
 from enum import Enum
+
 from core.setting import settings
+
 
 class GOOGLE_PARAMETERS(str, Enum):
     GOOGLE_CLIENT_EMAIL = settings.GOOGLE_CLIENT_EMAIL
