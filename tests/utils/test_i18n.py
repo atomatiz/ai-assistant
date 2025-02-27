@@ -1,7 +1,8 @@
 import unittest
-from unittest.mock import patch, MagicMock
-from utils.i18n import t
+from unittest.mock import MagicMock, patch
+
 from constants.i18n import DOMAIN, LOCALEDIR
+from utils.i18n import t
 
 
 class TestI18n(unittest.TestCase):

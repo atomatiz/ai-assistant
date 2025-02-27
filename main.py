@@ -1,9 +1,9 @@
 from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI
-from gateways import ai
-from utils.redis import redisManager
 from fastapi.middleware.cors import CORSMiddleware
+
 from constants.base import (
     ALLOWED_HEADERS,
     ALLOWED_METHODS,
@@ -13,7 +13,11 @@ from constants.base import (
     PORT,
     PREFIX,
 )
+from gateways import ai
 from utils.logger import logger
+from utils.redis import redisManager
+
+# from services import file
 
 
 @asynccontextmanager
@@ -35,9 +39,11 @@ app.add_middleware(
     allow_headers=ALLOWED_HEADERS,
 )
 
+
 @app.get("/health")
 async def health_check():
     return {"status": "uptime", "message": "ok"}
+
 
 app.include_router(ai.router, prefix=PREFIX)
 

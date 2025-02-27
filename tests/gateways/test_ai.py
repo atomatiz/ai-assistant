@@ -1,9 +1,11 @@
 import unittest
-from unittest.mock import patch, AsyncMock
+from unittest.mock import AsyncMock, patch
+
 from fastapi import WebSocket, WebSocketDisconnect
 from redis.asyncio import Redis
-from gateways.ai import websocket_endpoint
+
 from constants.websocket import AI_WS_ACTION_TYPE, WS_KEYS
+from gateways.ai import websocket_endpoint
 
 
 class TestAIGateway(unittest.TestCase):
@@ -14,15 +16,11 @@ class TestAIGateway(unittest.TestCase):
         self.locale = "en"
         self.device_id = "test-device"
         self.context_key = f"{WS_KEYS.CONTEXT.value}:{self.device_id}"
-        self.context_data = (
-            '{"id": "test-context", "messages": [], "current_model": "chatgpt"}'
-        )
+        self.context_data = '{"id": "test-context", "messages": [], "current_model": "chatgpt"}'
 
     @patch("gateways.ai.webSocketManager")
     @patch("gateways.ai.generate_initial_conversation")
-    async def test_websocket_endpoint_new_context(
-        self, mock_generate_initial, mock_ws_manager
-    ):
+    async def test_websocket_endpoint_new_context(self, mock_generate_initial, mock_ws_manager):
         await self.asyncSetUp()
         self.mock_redis.get.return_value = None
         self.mock_websocket.receive_json.side_effect = WebSocketDisconnect()
@@ -32,9 +30,7 @@ class TestAIGateway(unittest.TestCase):
             device_id=self.device_id,
             redis=self.mock_redis,
         )
-        mock_ws_manager.connect.assert_called_once_with(
-            self.mock_websocket, self.device_id
-        )
+        mock_ws_manager.connect.assert_called_once_with(self.mock_websocket, self.device_id)
         self.mock_redis.get.assert_called_once_with(self.context_key)
         mock_generate_initial.assert_called_once_with(
             websocket=self.mock_websocket,
@@ -58,9 +54,7 @@ class TestAIGateway(unittest.TestCase):
             device_id=self.device_id,
             redis=self.mock_redis,
         )
-        mock_ws_manager.connect.assert_called_once_with(
-            self.mock_websocket, self.device_id
-        )
+        mock_ws_manager.connect.assert_called_once_with(self.mock_websocket, self.device_id)
         self.mock_redis.get.assert_called_once_with(self.context_key)
         mock_handle_beginning.assert_called_once_with(
             websocket=self.mock_websocket,
@@ -74,9 +68,7 @@ class TestAIGateway(unittest.TestCase):
     @patch("gateways.ai.webSocketManager")
     @patch("gateways.ai.handle_rate_limit")
     @patch("gateways.ai.handle_send_message")
-    async def test_websocket_endpoint_send_message(
-        self, mock_handle_send, mock_handle_rate_limit
-    ):
+    async def test_websocket_endpoint_send_message(self, mock_handle_send, mock_handle_rate_limit):
         await self.asyncSetUp()
         self.mock_redis.get.return_value = self.context_data
         self.mock_websocket.receive_json.side_effect = [
@@ -222,9 +214,7 @@ class TestAIGateway(unittest.TestCase):
             redis=self.mock_redis,
         )
         mock_ws_manager.disconnect.assert_called_once_with(self.device_id)
-        mock_logger.info.assert_called_once_with(
-            f"Websocket disconnected: {self.device_id}"
-        )
+        mock_logger.info.assert_called_once_with(f"Websocket disconnected: {self.device_id}")
 
 
 if __name__ == "__main__":

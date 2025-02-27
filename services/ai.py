@@ -1,7 +1,13 @@
 # import asyncio
-from collections import defaultdict
 import time
 import uuid
+from collections import defaultdict
+
+import google.generativeai as genai
+import openai
+from fastapi import Depends, WebSocket
+from redis import Redis
+
 from constants.ai import (
     AI_API_KEYS,
     AI_MODEL_NAMES,
@@ -17,14 +23,11 @@ from constants.base import RATE_LIMIT_COUNT, RATE_LIMIT_PERIOD, SYSTEM_ROLES
 from constants.i18n import TRANSLATION_KEYS
 from constants.redis import AI_REDIS_DATA_KEYS, CONTEXT_EXPIRE_TIME
 from constants.websocket import AI_WS_MESSAGE_TYPE, AI_WS_SEND_KEYS
-from fastapi import Depends, WebSocket
-from redis import Redis
 from models.context import Context
 from models.message import Message
-from utils.redis import redisManager
-import openai
-import google.generativeai as genai
+from services.file import delete_file, get_file_name, process_file_data
 from utils.i18n import t
+from utils.redis import redisManager
 
 rate_limit_data = defaultdict(list)
 
@@ -211,9 +214,7 @@ async def handle_send_message(
     model = data.get(f"{AI_REDIS_DATA_KEYS.MODEL.value}", AI_MODELS.CHATGPT.value)
     prompt = data.get(f"{AI_REDIS_DATA_KEYS.PROMT.value}", "").strip()
 
-    message = Message(
-        id=str(uuid.uuid4()), prompt=f"{SYSTEM_ROLES.USER.value}: {prompt}"
-    )
+    message = Message(id=str(uuid.uuid4()), prompt=f"{SYSTEM_ROLES.USER.value}: {prompt}")
     context.messages.append(message)
     await websocket.send_json(
         {
@@ -235,9 +236,7 @@ async def handle_send_message(
     except Exception:
         response = t(locale, TRANSLATION_KEYS.UNAVAILABLE_MODEL.value)
 
-    ai_message = Message(
-        id=str(uuid.uuid4()), prompt=f"{SYSTEM_ROLES.AI.value}: {response}"
-    )
+    ai_message = Message(id=str(uuid.uuid4()), prompt=f"{SYSTEM_ROLES.AI.value}: {response}")
     context.messages.append(ai_message)
     await redis.set(context_key, context.json(), ex=CONTEXT_EXPIRE_TIME)
 
@@ -281,11 +280,9 @@ async def generate_initial_conversation(
     redis: Redis = Depends(redisManager.get_redis),
 ):
     context_data = await redis.get(context_key)
-    previous_context = Context.parse_raw(context_data) if context_data != None else None
+    previous_context = Context.parse_raw(context_data) if context_data is not None else None
     current_model = (
-        AI_MODELS.CHATGPT.value
-        if previous_context == None
-        else previous_context.current_model
+        AI_MODELS.CHATGPT.value if previous_context is None else previous_context.current_model
     )
     await redis.delete(context_key)
     context = Context(id=str(uuid.uuid4()), messages=[])
@@ -329,7 +326,7 @@ async def handle_current_model(
     context_data = await redis.get(context_key)
     context = Context.parse_raw(context_data)
     model = context.current_model
-    if model == None:
+    if model is None:
         context.current_model = AI_MODELS.CHATGPT.value
         await websocket.send_json(
             {
@@ -344,9 +341,7 @@ async def handle_current_model(
         await websocket.send_json(
             {
                 f"{AI_WS_SEND_KEYS.TYPE.value}": AI_WS_MESSAGE_TYPE.CURRENT_MODEL.value,
-                f"{AI_WS_SEND_KEYS.DATA.value}": {
-                    f"{AI_WS_SEND_KEYS.MODEL.value}": model
-                },
+                f"{AI_WS_SEND_KEYS.DATA.value}": {f"{AI_WS_SEND_KEYS.MODEL.value}": model},
             }
         )
 

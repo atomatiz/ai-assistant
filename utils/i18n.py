@@ -1,5 +1,7 @@
 import gettext
+
 from constants.i18n import DOMAIN, LOCALEDIR
+
 
 def t(locale: str, key: str) -> str:
     i18n = gettext.translation(

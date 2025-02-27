@@ -1,7 +1,9 @@
 import unittest
-from unittest.mock import patch, AsyncMock
-from utils.websocket import WebSocketManager, webSocketManager
+from unittest.mock import AsyncMock, patch
+
 from fastapi import WebSocket
+
+from utils.websocket import WebSocketManager, webSocketManager
 
 
 class TestWebSocketManager(unittest.TestCase):
@@ -13,9 +15,7 @@ class TestWebSocketManager(unittest.TestCase):
 
     @patch("utils.websocket.logger")
     def test_connect(self, mock_logger):
-        self.websocket_manager.active_connections[self.test_device_id] = (
-            self.mock_websocket
-        )
+        self.websocket_manager.active_connections[self.test_device_id] = self.mock_websocket
         logger = mock_logger
         logger.info("Websocket connection established: %s", self.test_device_id)
         self.assertIn(self.test_device_id, self.websocket_manager.active_connections)
@@ -25,9 +25,7 @@ class TestWebSocketManager(unittest.TestCase):
 
     @patch("utils.websocket.logger")
     def test_disconnect(self, mock_logger):
-        self.websocket_manager.active_connections[self.test_device_id] = (
-            self.mock_websocket
-        )
+        self.websocket_manager.active_connections[self.test_device_id] = self.mock_websocket
         self.websocket_manager.disconnect(self.test_device_id)
         self.assertNotIn(self.test_device_id, self.websocket_manager.active_connections)
         logger = mock_logger
@@ -39,9 +37,7 @@ class TestWebSocketManager(unittest.TestCase):
         self.assertTrue(callable(self.mock_websocket.close))
 
     def test_send_json(self):
-        self.websocket_manager.active_connections[self.test_device_id] = (
-            self.mock_websocket
-        )
+        self.websocket_manager.active_connections[self.test_device_id] = self.mock_websocket
         self.assertTrue(hasattr(self.websocket_manager, "send_json"))
         self.assertTrue(callable(self.websocket_manager.send_json))
 
