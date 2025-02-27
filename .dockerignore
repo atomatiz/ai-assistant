@@ -4,3 +4,10 @@
 README.md
 .dockerignore
 .git
+.pytest_cache/
+.DS_Store
+/venv
+*.pyc
+*.pyo
+*.pyd
+*.log
