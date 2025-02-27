@@ -28,9 +28,9 @@ from services.ai import (
     handle_send_message,
     handle_set_current_model,
     handle_switch_model,
-    query_ai,
+    query_gemini,
+    query_openai,
     rate_limit_data,
-    summarize_file_data,
 )
 
 
@@ -91,7 +91,7 @@ class TestAIService(unittest.TestCase):
         mock_t.assert_called_once_with("en", TRANSLATION_KEYS.RATE_LIMIT.value)
 
     @patch("services.ai.openai.chat.completions.create")
-    async def test_query_ai_chatgpt(self, mock_openai_create):
+    async def test_query_openai(self, mock_openai_create):
         mock_response = MagicMock()
         mock_response.choices[0].message.content = "ChatGPT response"
         mock_openai_create.return_value = mock_response
@@ -100,9 +100,8 @@ class TestAIService(unittest.TestCase):
             "services.ai.generate_context_messages", new_callable=AsyncMock
         ) as mock_generate_context:
             mock_generate_context.return_value = [{"role": "system", "content": "System prompt"}]
-            result = await query_ai(
+            result = await query_openai(
                 prompt="Test prompt",
-                model=AI_MODELS.CHATGPT.value,
                 context_key="test-key",
                 redis=mock_redis,
             )
@@ -113,7 +112,7 @@ class TestAIService(unittest.TestCase):
             mock_openai_create.assert_called_once()
 
     @patch("services.ai.genai.GenerativeModel")
-    async def test_query_ai_gemini(self, mock_generative_model_class):
+    async def test_query_gemini(self, mock_generative_model_class):
         mock_model = MagicMock()
         mock_response = MagicMock()
         mock_response.text = "Gemini response"
@@ -124,9 +123,8 @@ class TestAIService(unittest.TestCase):
             "services.ai.generate_context_messages", new_callable=AsyncMock
         ) as mock_generate_context:
             mock_generate_context.return_value = []
-            result = await query_ai(
+            result = await query_gemini(
                 prompt="Test prompt",
-                model=AI_MODELS.GEMINI.value,
                 context_key="test-key",
                 redis=mock_redis,
             )
@@ -139,41 +137,7 @@ class TestAIService(unittest.TestCase):
             )
             mock_model.generate_content.assert_called_once()
 
-    async def test_query_ai_unsupported_model(self):
-        result = await query_ai(
-            prompt="Test prompt",
-            model="unsupported_model",
-            context_key="test-key",
-            redis=AsyncMock(spec=Redis),
-        )
-        self.assertIsNone(result)
-
-    @patch("services.ai.openai.chat.completions.create")
-    def test_summarize_file_data_chatgpt(self, mock_openai_create):
-        mock_response = MagicMock()
-        mock_response.choices[0].message.content = "ChatGPT summary"
-        mock_openai_create.return_value = mock_response
-        result = summarize_file_data(model=AI_MODELS.CHATGPT.value, prompt="Summarize this file")
-        self.assertEqual(result, "ChatGPT summary")
-        mock_openai_create.assert_called_once()
-
-    @patch("services.ai.genai.GenerativeModel")
-    def test_summarize_file_data_gemini(self, mock_generative_model_class):
-        mock_model = MagicMock()
-        mock_response = MagicMock()
-        mock_response.text = "Gemini summary"
-        mock_model.generate_content.return_value = mock_response
-        mock_generative_model_class.return_value = mock_model
-        result = summarize_file_data(model=AI_MODELS.GEMINI.value, prompt="Summarize this file")
-        self.assertEqual(result, "Gemini summary")
-        mock_generative_model_class.assert_called_once_with(model_name=AI_QUERY_MODELS.GEMINI.value)
-        mock_model.generate_content.assert_called_once()
-
-    def test_summarize_file_data_unsupported_model(self):
-        result = summarize_file_data(model="unsupported_model", prompt="Summarize this file")
-        self.assertIsNone(result)
-
-    async def test_generate_context_messages_chatgpt(self):
+    async def test_generate_context_messages_openai(self):
         mock_redis = AsyncMock(spec=Redis)
         context = Context(
             id="test-context",
@@ -250,11 +214,15 @@ class TestAIService(unittest.TestCase):
         mock_redis.set.assert_called_once_with("test-key", context.json(), ex=CONTEXT_EXPIRE_TIME)
         mock_t.assert_called_once()
 
-    @patch("services.ai.query_ai")
+    @patch("services.ai.query_openai")
+    @patch("services.ai.query_gemini")
     @patch("services.ai.uuid.uuid4")
-    async def test_handle_send_message(self, mock_uuid, mock_query_ai):
+    async def test_handle_send_message_openai(
+        self, mock_uuid, mock_query_gemini, mock_query_openai
+    ):
         mock_uuid.side_effect = ["msg-uuid", "resp-uuid"]
-        mock_query_ai.return_value = "AI response"
+        mock_query_openai.return_value = "AI response"
+        mock_query_gemini.return_value = "AI response"
         mock_websocket = AsyncMock(spec=WebSocket)
         mock_redis = AsyncMock(spec=Redis)
         data = {"prompt": "User message"}
@@ -267,12 +235,42 @@ class TestAIService(unittest.TestCase):
         )
         self.assertEqual(mock_websocket.send_json.call_count, 2)
         self.assertEqual(mock_redis.set.call_count, 2)
-        mock_query_ai.assert_called_once_with(
+        mock_query_openai.assert_called_once_with(
             prompt="User message",
-            model=AI_MODELS.CHATGPT.value,
             context_key="test-key",
             redis=mock_redis,
         )
+        mock_query_gemini.assert_not_called()
+
+    @patch("services.ai.query_openai")
+    @patch("services.ai.query_gemini")
+    @patch("services.ai.uuid.uuid4")
+    async def test_handle_send_message_gemini(
+        self, mock_uuid, mock_query_gemini, mock_query_openai
+    ):
+        mock_uuid.side_effect = ["msg-uuid", "resp-uuid"]
+        mock_query_gemini.return_value = "AI response"
+        mock_query_openai.return_value = None
+        mock_websocket = AsyncMock(spec=WebSocket)
+        mock_redis = AsyncMock(spec=Redis)
+        data = {"prompt": "User message"}
+        context = Context(id="test-context", messages=[], current_model=AI_MODELS.GEMINI.value)
+        mock_redis.get.return_value = context.json()
+        await handle_send_message(
+            websocket=mock_websocket,
+            locale="en",
+            context_key="test-key",
+            data=data,
+            redis=mock_redis,
+        )
+        self.assertEqual(mock_websocket.send_json.call_count, 2)
+        self.assertEqual(mock_redis.set.call_count, 2)
+        mock_query_gemini.assert_called_once_with(
+            prompt="User message",
+            context_key="test-key",
+            redis=mock_redis,
+        )
+        mock_query_openai.assert_not_called()
 
     @patch("services.ai.uuid.uuid4")
     @patch("services.ai.t")
