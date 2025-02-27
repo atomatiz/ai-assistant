@@ -1,22 +1,21 @@
 name: CI
 
 on:
-  workflow_call:
-    inputs:
-      runner:
-        required: true
-        type: string
+  push:
+    branches:
+      - dev
+      - 'cp-release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
   pull_request:
     branches:
-      - main
       - dev
+      - main
       - 'release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
       - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)+-[a-z]+.[0-9]'
 
 jobs:
   unit-test:
     name: Unit Tests
-    runs-on: ${{ inputs.runner }}
+    runs-on: ${{ vars.HOST_IMAGE }}
     permissions:
       contents: read
       pull-requests: write
