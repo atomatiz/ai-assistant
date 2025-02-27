@@ -13,9 +13,33 @@ name: "CodeQL Advanced"
 
 on:
   push:
-    branches: ["dev", "main"]
+    branches:
+      [
+        "dev",
+        "main",
+        "release/v*.*.*-alpha",
+        "release/v*.*.*-beta",
+        "release/v*.*.*-rc",
+        "release/v*.*.*-patch",
+        "hotfix/v*.*.*-alpha+*.*",
+        "hotfix/v*.*.*-beta+*.*",
+        "hotfix/v*.*.*-rc+*.*",
+        "hotfix/v*.*.*-patch+*-*",
+      ]
   pull_request:
-    branches: ["dev", "main"]
+    branches:
+      [
+        "dev",
+        "main",
+        "release/v*.*.*-alpha",
+        "release/v*.*.*-beta",
+        "release/v*.*.*-rc",
+        "release/v*.*.*-patch",
+        "hotfix/v*.*.*-alpha+*.*",
+        "hotfix/v*.*.*-beta+*.*",
+        "hotfix/v*.*.*-rc+*.*",
+        "hotfix/v*.*.*-patch+*-*",
+      ]
   schedule:
     - cron: "00 00 * * 1"
 
