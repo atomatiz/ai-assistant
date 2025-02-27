@@ -33,11 +33,11 @@ def run_command(cmd, description):
 
 
 def fix_issues():
-    """Fix linting issues automatically using autopep8, black, and isort."""
     print("\n" + "-" * 80)
-    print("Fixing linting issues...")
+    print("Commands to fix linting issues:")
     print("-" * 80)
-    
+
+    print("# Run autopep8 to fix PEP8 issues:")
     autopep8_cmd = [
         "autopep8",
         "--in-place",
@@ -45,41 +45,36 @@ def fix_issues():
         "--max-line-length=100",
         "--recursive",
     ] + INCLUDE_DIRS
-    
-    subprocess.run(autopep8_cmd, cwd=PROJECT_ROOT)
-    print("✅ Applied autopep8 fixes")
-    
+    print(f"autopep8 {' '.join(autopep8_cmd[1:])}")
+
+    print("\n# Run black to format code:")
     black_cmd = [
         "black",
         "--line-length=100",
     ] + INCLUDE_DIRS
-    
-    subprocess.run(black_cmd, cwd=PROJECT_ROOT)
-    print("✅ Applied black formatting")
-    
+    print(f"black {' '.join(black_cmd[1:])}")
+
+    print("\n# Run isort to sort imports:")
     isort_cmd = [
         "isort",
         "--profile=black",
     ] + INCLUDE_DIRS
-    
-    subprocess.run(isort_cmd, cwd=PROJECT_ROOT)
-    print("✅ Applied import sorting")
-    
+    print(f"isort {' '.join(isort_cmd[1:])}")
+
     print("\n" + "-" * 80)
-    print("Linting fixes applied!")
+    print("To fix all issues at once, run these commands manually.")
     print("-" * 80)
-    print("Run 'python tests/run_lint.py' to check if all issues are fixed.")
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description="Run linting checks or fix linting issues.")
-    parser.add_argument("--fix", action="store_true", help="Fix linting issues automatically")
+    parser.add_argument("--fix", action="store_true", help="Suggest commands to fix linting issues")
     args = parser.parse_args()
-    
+
     if args.fix:
         return fix_issues()
-    
+
     issues_found = False
     flake8_cmd = [
         "flake8",
@@ -119,7 +114,7 @@ def main():
         "--diff",
         "--profile=black",
     ] + INCLUDE_DIRS
-    
+
     isort_result = subprocess.run(isort_cmd, cwd=PROJECT_ROOT, capture_output=True, text=True)
     print(isort_result.stdout)
 
@@ -136,8 +131,8 @@ def main():
     if issues_found:
         print("❌ Linting issues were found.")
         print("   Please fix these issues before committing your code.")
-        print("   You can run the following command to automatically fix most issues:")
-        print("   - python tests/run_lint.py --fix")
+        print("   Run the following command to see suggested fixes:")
+        print(f"   python {Path(__file__).relative_to(PROJECT_ROOT)} --fix")
         return 1
     else:
         print("✅ All linting checks passed!")

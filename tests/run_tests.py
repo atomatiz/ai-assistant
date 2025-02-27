@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+
 from tests.gateways.test_ai import TestAIGateway
 from tests.services.test_ai import TestAIService
 from tests.utils.test_i18n import TestI18n

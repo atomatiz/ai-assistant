@@ -1,0 +1,20 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lint-check
+        name: Lint Check
+        entry: python tests/run_lint.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [commit]
+        verbose: true
+
+      - id: unit-tests
+        name: Unit Tests
+        entry: python tests/run_tests.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [push]
+        verbose: true
