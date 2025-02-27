@@ -268,7 +268,8 @@ async def handle_send_message(
             file_name = get_file_name(file_id)
             summarized_file = summarize_file_data(model, summary_prompt)
             summarized_data.append(
-                f"{i}. {t(locale, TRANSLATION_KEYS.SUMMARIZED_HEADING)} {file_name}:\n{summarized_file}\n\n"
+                f"{i}. {t(locale, TRANSLATION_KEYS.SUMMARIZED_HEADING)} {
+                    file_name}:\n{summarized_file}\n\n"
             )
             delete_file(file_id)
         prompt += ": -/" + "-/".join(str(data) for data in summarized_data)
