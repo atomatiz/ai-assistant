@@ -70,6 +70,10 @@ jobs:
           ALLOWED_HOST_2: ${{ secrets.ALLOWED_HOST_2 }}
           ALLOWED_HOST_3: ${{ secrets.ALLOWED_HOST_3 }}
           ALLOWED_HOST_4: ${{ secrets.ALLOWED_HOST_4 }}
+          GOOGLE_PRIVATE_KEY_FILE: ${{ secrets.GOOGLE_PRIVATE_KEY_FILE }}
+          GOOGLE_CLIENT_EMAIL: ${{ secrets.GOOGLE_CLIENT_EMAIL }}
+          GOOGLE_SERVICE_ACCOUNT_CLIENT_ID: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_CLIENT_ID }}
+          GOOGLE_PROJECT_ID: ${{ secrets.GOOGLE_PROJECT_ID }}
           PORT: ${{ secrets.PORT }}
       - name: Upload unit test results
         if: always()
