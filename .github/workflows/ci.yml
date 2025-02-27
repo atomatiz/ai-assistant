@@ -1,11 +1,23 @@
 name: CI
 
 on:
+  push:
+    tags:
+      [
+        "v*.*.*-alpha",
+        "v*.*.*-beta",
+        "v*.*.*-rc",
+        "v*.*.*-patch",
+        "v*.*.*-alpha.hotfix.*",
+        "v*.*.*-beta.hotfix.*",
+        "v*.*.*-rc.hotfix.*",
+        "v*.*.*-patch.hotfix.*",
+      ]
   pull_request:
     branches:
       [
         "dev",
-        "main",
+        "master",
         "release/v*.*.*-alpha",
         "release/v*.*.*-beta",
         "release/v*.*.*-rc",
