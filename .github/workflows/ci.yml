@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: ["dev"]
   pull_request:
     branches:
       - main
@@ -19,8 +17,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          ref: cp-release/v1.0.0-alpha
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
