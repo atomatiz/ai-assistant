@@ -2,12 +2,31 @@ name: CI
 
 on:
   push:
-    branches: ["dev"]
+    tags:
+      [
+        "v*.*.*-alpha",
+        "v*.*.*-beta",
+        "v*.*.*-rc",
+        "v*.*.*-patch",
+        "v*.*.*-alpha.hotfix.*",
+        "v*.*.*-beta.hotfix.*",
+        "v*.*.*-rc.hotfix.*",
+        "v*.*.*-patch.hotfix.*",
+      ]
   pull_request:
     branches:
-      - main
-      - 'release/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
-      - 'hotfix/v[0-9]+.[0-9]+.[0-9]+-(alpha|beta|rc|patch)'
+      [
+        "dev",
+        "main",
+        "release/v*.*.*-alpha",
+        "release/v*.*.*-beta",
+        "release/v*.*.*-rc",
+        "release/v*.*.*-patch",
+        "hotfix/v*.*.*-alpha+*.*",
+        "hotfix/v*.*.*-beta+*.*",
+        "hotfix/v*.*.*-rc+*.*",
+        "hotfix/v*.*.*-patch+*-*",
+      ]
 
 jobs:
   unit-test:
@@ -20,7 +39,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          ref: dev
+          ref: ${{ github.ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -51,10 +70,6 @@ jobs:
           ALLOWED_HOST_2: ${{ secrets.ALLOWED_HOST_2 }}
           ALLOWED_HOST_3: ${{ secrets.ALLOWED_HOST_3 }}
           ALLOWED_HOST_4: ${{ secrets.ALLOWED_HOST_4 }}
-          GOOGLE_PRIVATE_KEY_FILE: ${{ secrets.GOOGLE_PRIVATE_KEY_FILE }}
-          GOOGLE_CLIENT_EMAIL: ${{ secrets.GOOGLE_CLIENT_EMAIL }}
-          GOOGLE_SERVICE_ACCOUNT_CLIENT_ID: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_CLIENT_ID }}
-          GOOGLE_PROJECT_ID: ${{ secrets.GOOGLE_PROJECT_ID }}
           PORT: ${{ secrets.PORT }}
       - name: Upload unit test results
         if: always()
