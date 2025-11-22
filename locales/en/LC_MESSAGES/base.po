@@ -23,7 +23,7 @@ msgid "ai_activated_1"
 msgstr "AI: GPT-3.5 Turbo has been activated 🚀"
 
 msgid "ai_activated_2"
-msgstr "AI: Gemini 1.5 Pro has been activated 🚀"
+msgstr "AI: Gemini 2.5 Pro has been activated 🚀"
 
 msgid "ai_greeting"
 msgstr "AI: Hello! How may I assist you today? 👋🏻"

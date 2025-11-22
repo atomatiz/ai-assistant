@@ -12,7 +12,7 @@ class AI_MODELS(str, Enum):
 
 class AI_MODEL_NAMES(str, Enum):
     CHATGPT = "GPT-3.5 Turbo"
-    GEMINI = "Gemini 1.5 Pro"
+    GEMINI = "Gemini 2.5 Pro"
 
 
 class AI_QUERY_MODELS(str, Enum):
